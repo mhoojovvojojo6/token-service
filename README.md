@@ -54,9 +54,9 @@ RESTful API Node Server For Sui Token Publish
 
 ```
 PORT=3000
-SUI\_RPC\_URL=https://fullnode.testnet.sui.io:443
-PRIVATE\_KEY=0xabcdef1234567890...
-TOKEN\_CONTRACT\_TMP\_PATH=./tmp/contracts
+SUI_RPC_URL=https://fullnode.testnet.sui.io:443
+PRIVATE_KEY=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+TOKEN_CONTRACT_TMP_PATH=./tmp
 ```
 
 ### 2. 安装依赖&#xA;
@@ -87,11 +87,7 @@ curl http://127.0.0.1:3000/api/version
 使用 `curl` 模拟 HTTP 请求，测试 Token 发行 API：
 
 ```
-curl -X POST http://127.0.0.1:3000/api/token/publish \\
-
-&#x20; -H "Content-Type: application/json" \\
-
-&#x20; -d '{"symbol":"USDX","decimals":0,"name":"USDX","description":"USDX","icon":"https://img.bgstatic.com/multiLang/coinPriceLogo/ae0e28b6052889bc2a46c4acd0ab44f51711213630630.png", "initialSupply":1000,"initialOwner":"0xbb0015a63dd23a3b4f9de7e350baa6124330c8a214ad7932e29d88379b618bc7"}'
+curl -X POST http://127.0.0.1:3000/api/token/publish -H "Content-Type: application/json" -d '{"symbol":"USDX","decimals":0,"name":"USDX","description":"USDX","icon":"https://img.bgstatic.com/multiLang/coinPriceLogo/ae0e28b6052889bc2a46c4acd0ab44f51711213630630.png", "initialSupply":1000,"initialOwner":"0xbb0015a63dd23a3b4f9de7e350baa6124330c8a214ad7932e29d88379b618bc7"}'
 ```
 
 响应将包含 Token 合约地址及发行状态等信息，可据此验证服务核心功能是否正常。
