@@ -1,0 +1,33 @@
+module {{toLowerCase symbol}}::{{toLowerCase symbol}} {
+    use std::ascii::string;
+    use std::option;
+    use sui::url;
+    use sui::coin;
+    use sui::transfer;
+    use sui::tx_context;
+
+    struct {{toUpperCase symbol}} has drop {}
+
+    const DECIMALS: u8 = {{decimals}};
+    const SYMBOL: vector<u8> = b"{{symbol}}";
+    const NAME: vector<u8> = b"{{name}}";
+    const DESCRIPTION: vector<u8> = b"{{description}}";
+    const ICON_URL: vector<u8> = b"{{icon}}";
+    const INITIAL_SUPPLY: u64 = {{initialSupply}};
+    const INITIAL_OWNER: address = @{{initialOwner}};
+
+    fun init(otw: {{toUpperCase symbol}}, ctx: &mut tx_context::TxContext) {
+        let (treasury_cap, meta_data) = coin::create_currency(
+            otw,
+            DECIMALS,
+            SYMBOL,
+            NAME,
+            DESCRIPTION,
+            option::some(url::new_unsafe(string(ICON_URL)) ),
+            ctx,
+        );
+        coin::mint_and_transfer(&mut treasury_cap, INITIAL_SUPPLY, INITIAL_OWNER, ctx);
+        transfer::public_transfer(meta_data, INITIAL_OWNER);
+        transfer::public_transfer(treasury_cap, INITIAL_OWNER);
+    }
+}
