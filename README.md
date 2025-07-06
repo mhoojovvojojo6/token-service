@@ -56,7 +56,7 @@ RESTful API Node Server For Sui Token Publish
 PORT=3000
 SUI_RPC_URL=https://fullnode.testnet.sui.io:443
 PRIVATE_KEY=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-TOKEN_CONTRACT_TMP_PATH=./tmp
+TOKEN_CONTRACT_TMP_PATH=/tmp
 ```
 
 ### 2. 安装依赖&#xA;
