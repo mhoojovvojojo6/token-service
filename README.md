@@ -1,8 +1,8 @@
-RESTful API Node Server For Sui Token Publish
+# RESTful API Node Server For Sui Token Publish
 
 专为 Sui 区块链生态打造的开源项目，本 Node.js 服务器基于 RESTful API 架构，旨在为开发者和项目方提供**一站式、自动化的 Sui Token 发行解决方案**。无需深入掌握复杂的合约开发细节，通过简洁的 API 调用或直观的前端交互，即可快速完成 Token 发行全流程。
 
-🌟 项目亮点
+## 🌟 项目亮点
 
 *   **零门槛发行**：无需精通 Sui 合约开发，简单几步即可完成 Token 创建。
 
@@ -12,7 +12,7 @@ RESTful API Node Server For Sui Token Publish
 
 *   **开源可扩展**：开放源代码，支持开发者自由定制、扩展功能。
 
-🛠️ 核心功能
+## 🛠️ 核心功能
 
 1.  **参数化 Token 配置**：用户可灵活提交 Token 关键信息，包括：
 
@@ -28,7 +28,7 @@ RESTful API Node Server For Sui Token Publish
 
 3.  **全流程合约管理**：自动完成合约编译、部署发布，且合约生成的所有 Token 及对象**所有权即时归属用户指定的 owner**，从技术架构层面确保资产控制权安全，杜绝权限滥用风险。
 
-🚀 技术优势
+## 🚀 技术优势
 
 *   **便捷高效**：RESTful API 设计降低使用门槛，支持快速集成至各类应用场景。
 
@@ -36,7 +36,7 @@ RESTful API Node Server For Sui Token Publish
 
 *   **开源生态**：开放源代码，便于开发者二次开发、扩展功能，共同推动 Sui 生态繁荣发展。
 
-📖 快速入门
+##  📖 快速入门
 
 
 ### 1. 环境准备与配置&#xA;
