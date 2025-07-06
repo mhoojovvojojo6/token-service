@@ -20,6 +20,7 @@ interface PublishTokenResponse {
   upgradeCapId: string;
   coinMetadataId: string;
   initialSupplyCoinId: string;
+  contractTmpPath: string; // 合约临时生成文件目录，方便追溯使用
 }
 // 校验sui地址
 interface ValidationSuiAddressResult {
@@ -74,7 +75,7 @@ export class TokenController extends BaseController {
       }
 
       if (result && result.effects && result.effects.status && result.effects.status.status === 'success') {
-        this.sendResponse(res, this.parsePublishTokenResponse(tokenConfig, result));
+        this.sendResponse(res, this.parsePublishTokenResponse(tokenConfig, result, packagePath));
       } else {
         this.sendError(res, new Error(`合约部署失败`));
       }
@@ -92,6 +93,7 @@ export class TokenController extends BaseController {
   private parsePublishTokenResponse(
     tokenConfig: TokenConfig,
     result: SuiTransactionBlockResponse,
+    contractTmpPath: string
   ): PublishTokenResponse {
     // 代币合约
     let packageId;
@@ -146,6 +148,7 @@ export class TokenController extends BaseController {
       upgradeCapId,
       coinMetadataId,
       initialSupplyCoinId,
+      contractTmpPath
     };
     return response;
   }
