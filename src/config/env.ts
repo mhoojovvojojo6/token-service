@@ -5,7 +5,7 @@ dotenv.config();
 export const config = {
   env: process.env.NODE_ENV || 'development',
   port: toNumberOrDefault(process.env.PORT, 3000),
-  TOKEN_CONTRACT_TMP_PATH: process.env.TOKEN_CONTRACT_TMP_PATH!,
+  TOKEN_CONTRACT_TMP_PATH: process.env.TOKEN_CONTRACT_TMP_PATH || '/tmp',
   rpc: process.env.RPC!,
   PRIVATE_KEY: process.env.PRIVATE_KEY!,
 };
