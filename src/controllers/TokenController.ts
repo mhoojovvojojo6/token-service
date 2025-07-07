@@ -22,7 +22,7 @@ interface PublishTokenResponse {
 }
 
 // 编译TOKEN合约响应
-interface ComplieTokenResponse {
+interface CompileTokenResponse {
   contractTmpPath: string; // 合约临时生成文件目录，方便追溯使用
   modules: number[][] | string[]; // 合约模块
   dependencies: string[]; // 合约依赖
@@ -41,7 +41,7 @@ export class TokenController extends BaseController {
 
   protected initRoutes() {
     this.router.post(`${this.path}/publish`, this.publishToken.bind(this));
-    this.router.post(`${this.path}/complie`, this.complieToken.bind(this));
+    this.router.post(`${this.path}/compile`, this.compileToken.bind(this));
   }
 
   /**
@@ -49,10 +49,10 @@ export class TokenController extends BaseController {
    * @param req
    * @param res
    */
-  private async complieToken(req: Request, res: Response) {
+  private async compileToken(req: Request, res: Response) {
     try {
-      const { contractTmpPath, modules, dependencies } = await this.generateAndBuild(req);
-      let response: ComplieTokenResponse = { contractTmpPath, modules, dependencies };
+      const { contractTmpPath, modules, dependencies } = await this.generateAndCompile(req);
+      let response: CompileTokenResponse = { contractTmpPath, modules, dependencies };
       this.sendResponse(res, response);
     } catch (error) {
       this.sendError(res, error);
@@ -77,7 +77,7 @@ export class TokenController extends BaseController {
     }
 
     try {
-      const { tokenConfig, contractTmpPath, modules, dependencies } = await this.generateAndBuild(req);
+      const { tokenConfig, contractTmpPath, modules, dependencies } = await this.generateAndCompile(req);
       // 2. 构建并发布交易
       const tx = new Transaction();
       const upgradeCap = tx.publish({ modules, dependencies });
@@ -109,7 +109,7 @@ export class TokenController extends BaseController {
    * @param req
    * @returns
    */
-  private async generateAndBuild(req: Request): Promise<{
+  private async generateAndCompile(req: Request): Promise<{
     tokenConfig: TokenConfig;
     contractTmpPath: string;
     modules: number[][] | string[];
