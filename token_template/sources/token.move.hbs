@@ -14,7 +14,10 @@ module {{toLowerCase symbol}}::{{toLowerCase symbol}} {
     const DESCRIPTION: vector<u8> = b"{{description}}";
     const ICON_URL: vector<u8> = b"{{icon}}";
     const INITIAL_SUPPLY: u64 = {{initialSupply}};
+
+    {{#if initialOwner}}
     const INITIAL_OWNER: address = @{{initialOwner}};
+    {{/if}}
 
     fun init(otw: {{toUpperCase symbol}}, ctx: &mut tx_context::TxContext) {
         let (treasury_cap, meta_data) = coin::create_currency(
@@ -26,8 +29,16 @@ module {{toLowerCase symbol}}::{{toLowerCase symbol}} {
             option::some(url::new_unsafe(string(ICON_URL)) ),
             ctx,
         );
+
+        {{#if initialOwner}}
         coin::mint_and_transfer(&mut treasury_cap, INITIAL_SUPPLY, INITIAL_OWNER, ctx);
         transfer::public_transfer(meta_data, INITIAL_OWNER);
         transfer::public_transfer(treasury_cap, INITIAL_OWNER);
+        {{else}}
+        let sender = tx_context::sender(ctx);        
+        coin::mint_and_transfer(&mut treasury_cap, INITIAL_SUPPLY, sender, ctx);
+        transfer::public_transfer(meta_data, sender);
+        transfer::public_transfer(treasury_cap, sender);
+        {{/if}}
     }
 }

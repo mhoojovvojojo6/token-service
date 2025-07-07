@@ -15,8 +15,7 @@ export class Server {
 
     this.middlewares(appInit.middlewares);
     this.routes(appInit.controllers);
-    this.assets();
-    this.template();
+    this.info();
   }
 
   private middlewares(middlewares: any[]) {
@@ -37,11 +36,13 @@ export class Server {
     });
   }
 
-  private assets() {
-    this.app.use(express.static('public'));
+  private info() {
+    if (config.mode === 'NO_PUBLISH') {
+      appLogger.info(`当前工作模式为${config.mode}，生成代币合约并编译，然后返回编译后的合约信息`);
+    } else {
+      appLogger.info(`当前工作模式为${config.mode}，生成代币合约并编译，最终会发布合约，返回发布到链上的信息`);
+    }
   }
-
-  private template() {}
 
   public listen() {
     this.app.listen(this.port, () => {

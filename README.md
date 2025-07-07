@@ -41,21 +41,33 @@
 
 ### 1. 环境准备与配置&#xA;
 
-在启动项目前，需准备一个包含 SUI 代币的 Sui 网络账户，并完成环境变量配置。`.env`文件需手动创建（该文件未纳入 Git 版本控制，以保障私钥安全）。以下为核心配置项说明：
+在启动项目前，请完成环境变量配置。`.env`文件需手动创建（该文件未纳入 Git 版本控制，以保障私钥安全）。以下为核心配置项说明：
 
 | 配置项&#xA;                  | 描述&#xA;                                    | 默认值&#xA;     |
 | ------------------------- | ------------------------------------------ | ------------ |
+| `MODE`                    | 工作模式，包含2种：`PUBLISH`/`NO_PUBLISH`&#xA;                               | 无（必填）&#xA;      |
 | `PORT`                    | 服务启动端口号&#xA;                               | `3000`       |
-| `SUI_RPC_URL`             | Sui 网络的 RPC 节点地址，用于与区块链网络交互&#xA;           | 无（必填）&#xA;   |
-| `PRIVATE_KEY`             | 拥有 SUI 代币的账户私钥，用于签署合约部署及 Token 发行交易&#xA;   | 无（必填）&#xA;   |
+| `SUI_RPC_URL`             | Sui 网络的 RPC 节点地址，用于与区块链网络交互&#xA;           | 无（工作模式为`PUBLISH`时必填，工作模式为`NO_PUBLISH`则参数无效）&#xA;   |
+| `PRIVATE_KEY`             | 拥有 SUI 代币的账户私钥，用于签署合约部署及 Token 发行交易&#xA;   | 无（工作模式为`PUBLISH`时必填，工作模式为`NO_PUBLISH`则参数无效）&#xA;   |
 | `TOKEN_CONTRACT_TMP_PATH` | 动态生成的 Token 合约工程临时存储目录，用于保存编译前的合约代码文件&#xA; | `/tmp` |
 
 **示例 **`.env`** 文件内容**：
 
+- 工作模式`PUBLISH`举例
+
 ```
 PORT=3000
+MODE=PUBLISH
 SUI_RPC_URL=https://fullnode.testnet.sui.io:443
 PRIVATE_KEY=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+TOKEN_CONTRACT_TMP_PATH=/tmp
+```
+
+- 工作模式`NO_PUBLISH`举例
+
+```
+PORT=3000
+MODE=NO_PUBLISH
 TOKEN_CONTRACT_TMP_PATH=/tmp
 ```
 
@@ -84,6 +96,8 @@ curl http://127.0.0.1:3000/api/version
 
 ### 5. 测试核心 Token 发行功能&#xA;
 
+- 工作模式`PUBLISH`发行
+
 使用 `curl` 模拟 HTTP 请求，测试 Token 发行 API：
 
 ```
@@ -91,3 +105,11 @@ curl -X POST http://127.0.0.1:3000/api/token/publish -H "Content-Type: applicati
 ```
 
 响应将包含 Token 合约地址及发行状态等信息，可据此验证服务核心功能是否正常。
+
+- 工作模式`NO_PUBLISH`返回编译后信息
+
+注意：如果使用`NO_PUBLISH`工作模式，则`initialOwner`参数可以不填，这样合约部署后，所属权在发布合约的账户下面。
+
+```
+curl -X POST http://127.0.0.1:3000/api/token/compile -H "Content-Type: application/json" -d '{"symbol":"USDX","decimals":0,"name":"USDX","description":"USDX","icon":"https://img.bgstatic.com/multiLang/coinPriceLogo/ae0e28b6052889bc2a46c4acd0ab44f51711213630630.png", "initialSupply":1000}'
+```

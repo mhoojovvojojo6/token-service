@@ -10,8 +10,6 @@ import { Transaction } from '@mysten/sui/transactions';
 import { SuiTransactionBlockResponse, SuiObjectChange } from '@mysten/sui/client';
 import { appLogger } from '../logger/logger';
 
-// 发行TOKEN请求
-type PublishTokenRequest = TokenConfig;
 // 发行TOKEN响应
 interface PublishTokenResponse {
   owner: string;
@@ -22,6 +20,14 @@ interface PublishTokenResponse {
   initialSupplyCoinId: string;
   contractTmpPath: string; // 合约临时生成文件目录，方便追溯使用
 }
+
+// 编译TOKEN合约响应
+interface ComplieTokenResponse {
+  contractTmpPath: string; // 合约临时生成文件目录，方便追溯使用
+  modules: number[][] | string[]; // 合约模块
+  dependencies: string[]; // 合约依赖
+}
+
 // 校验sui地址
 interface ValidationSuiAddressResult {
   valid: boolean;
@@ -35,29 +41,43 @@ export class TokenController extends BaseController {
 
   protected initRoutes() {
     this.router.post(`${this.path}/publish`, this.publishToken.bind(this));
+    this.router.post(`${this.path}/complie`, this.complieToken.bind(this));
   }
 
-  private async publishToken(req: Request, res: Response) {
+  /**
+   * 编译合约后直接返回编译后的合约信息，支持由前端连接钱包后主动发布合约
+   * @param req
+   * @param res
+   */
+  private async complieToken(req: Request, res: Response) {
     try {
-      // 转为请求对象
-      const tokenConfig: TokenConfig = this.convertPublishTokenRequest(req.body);
-      // 随机生成一个目录，用于生成token项目
-      const packagePath = path.join(config.TOKEN_CONTRACT_TMP_PATH, getCurrentDateString(), generateCompactUUID());
-      generateToken(packagePath, tokenConfig);
-      appLogger.info(`生成临时token合约工程，目录为:${packagePath}`);
+      const { contractTmpPath, modules, dependencies } = await this.generateAndBuild(req);
+      let response: ComplieTokenResponse = { contractTmpPath, modules, dependencies };
+      this.sendResponse(res, response);
+    } catch (error) {
+      this.sendError(res, error);
+    }
+  }
 
-      // 编译发布合约
-      // 1. 构建 Move 包
-      const buildJson = await asyncRunCommand(
-        'sui',
-        ['move', 'build', '--dump-bytecode-as-base64', '--path', packagePath],
-        {
-          shell: true,
-          timeout: 60000,
-          killSignal: 'SIGKILL', // 强制终止
-        },
-      );
-      const { modules, dependencies } = JSON.parse(buildJson);
+  /**
+   * 编译合约并发布
+   *
+   * @param req
+   * @param res
+   * @returns
+   */
+  private async publishToken(req: Request, res: Response) {
+    if (config.mode === 'NO_PUBLISH') {
+      this.sendError(res, new Error(`当前工作模式为NO_PUBLISH，无法发布代币合约`));
+      return;
+    }
+    if (SUI_KEY_PAIR === 'NO_KEY_PAIR' || SUI_CLIENT === 'NO_CLIENT') {
+      this.sendError(res, new Error(`发布合约的账户未初始化完成`));
+      return;
+    }
+
+    try {
+      const { tokenConfig, contractTmpPath, modules, dependencies } = await this.generateAndBuild(req);
       // 2. 构建并发布交易
       const tx = new Transaction();
       const upgradeCap = tx.publish({ modules, dependencies });
@@ -75,7 +95,7 @@ export class TokenController extends BaseController {
       }
 
       if (result && result.effects && result.effects.status && result.effects.status.status === 'success') {
-        this.sendResponse(res, this.parsePublishTokenResponse(tokenConfig, result, packagePath));
+        this.sendResponse(res, this.parsePublishTokenResponse(tokenConfig, result, contractTmpPath));
       } else {
         this.sendError(res, new Error(`合约部署失败`));
       }
@@ -85,15 +105,48 @@ export class TokenController extends BaseController {
   }
 
   /**
+   * 生成合约代码/编译
+   * @param req
+   * @returns
+   */
+  private async generateAndBuild(req: Request): Promise<{
+    tokenConfig: TokenConfig;
+    contractTmpPath: string;
+    modules: number[][] | string[];
+    dependencies: string[];
+  }> {
+    // 转为请求对象
+    const tokenConfig: TokenConfig = this.buildTokenConfig(req.body);
+    // 随机生成一个目录，用于生成token项目
+    const packagePath = path.join(config.TOKEN_CONTRACT_TMP_PATH, getCurrentDateString(), generateCompactUUID());
+    generateToken(packagePath, tokenConfig);
+    appLogger.info(`生成临时token合约工程，目录为:${packagePath}`);
+
+    // 编译发布合约
+    // 1. 构建 Move 包
+    const buildJson = await asyncRunCommand(
+      'sui',
+      ['move', 'build', '--dump-bytecode-as-base64', '--path', packagePath],
+      {
+        shell: true,
+        timeout: 60000,
+        killSignal: 'SIGKILL', // 强制终止
+      },
+    );
+    const { modules, dependencies } = JSON.parse(buildJson);
+    return { tokenConfig, contractTmpPath: packagePath, modules, dependencies };
+  }
+
+  /**
    * 解析发布合约的结果，获取重要对象地址和合约地址
    * @param tokenConfig
-   * @param result 
-   * @returns 
+   * @param result
+   * @returns
    */
   private parsePublishTokenResponse(
     tokenConfig: TokenConfig,
     result: SuiTransactionBlockResponse,
-    contractTmpPath: string
+    contractTmpPath: string,
   ): PublishTokenResponse {
     // 代币合约
     let packageId;
@@ -148,7 +201,7 @@ export class TokenController extends BaseController {
       upgradeCapId,
       coinMetadataId,
       initialSupplyCoinId,
-      contractTmpPath
+      contractTmpPath,
     };
     return response;
   }
@@ -156,7 +209,7 @@ export class TokenController extends BaseController {
   /**
    * 判断是否是合法的对象
    * @param change
-   * @returns 
+   * @returns
    */
   private hasObjectId(change: SuiObjectChange): change is Extract<SuiObjectChange, { objectId: string }> {
     return change.type !== 'published';
@@ -166,7 +219,7 @@ export class TokenController extends BaseController {
    *
    * @param requestBody 解析请求对象
    */
-  private convertPublishTokenRequest(requestBody: any): PublishTokenRequest {
+  private buildTokenConfig(requestBody: any): TokenConfig {
     if (
       requestBody == undefined ||
       typeof requestBody.symbol !== 'string' ||
@@ -174,12 +227,16 @@ export class TokenController extends BaseController {
       typeof requestBody.name !== 'string' ||
       typeof requestBody.description !== 'string' ||
       typeof requestBody.icon !== 'string' ||
-      typeof requestBody.initialSupply !== 'number' ||
-      typeof requestBody.initialOwner !== 'string'
+      typeof requestBody.initialSupply !== 'number'
     ) {
       throw new Error('非法的Token发布请求报文');
     }
-    const request = requestBody as PublishTokenRequest;
+
+    if (config.mode === 'PUBLISH' && typeof requestBody.initialOwner !== 'string') {
+      throw new Error('工作模式为PUBLISH，则initialOwner必填');
+    }
+
+    const request = requestBody as TokenConfig;
     // 校验各个参数
     if (!/^[A-Z]+$/.test(request.symbol)) {
       throw new Error(`Token符号symbol必须全为大写字母`);
@@ -196,10 +253,13 @@ export class TokenController extends BaseController {
     if (request.initialSupply < 0) {
       throw new Error(`Token发行量initialSupply必须为非负数`);
     }
+
     // 校验initialOwner地址格式
-    const validateResult = this.validateSuiAddress(request.initialOwner);
-    if (!validateResult.valid) {
-      throw new Error(`Token所属Owner地址格式，${validateResult.error}`);
+    if (typeof request.initialOwner === 'string') {
+      const validateResult = this.validateSuiAddress(request.initialOwner);
+      if (!validateResult.valid) {
+        throw new Error(`Token所属Owner地址格式，${validateResult.error}`);
+      }
     }
     return request;
   }

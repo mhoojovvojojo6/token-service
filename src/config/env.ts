@@ -2,12 +2,18 @@ import * as dotenv from 'dotenv';
 
 dotenv.config();
 
+const mode = process.env.MODE;
+if (mode !== 'NO_PUBLISH' && mode !== 'PUBLISH') {
+  throw new Error(`非法的工作模式${mode}`);
+}
+
 export const config = {
   env: process.env.NODE_ENV || 'development',
+  mode,
   port: toNumberOrDefault(process.env.PORT, 3000),
   TOKEN_CONTRACT_TMP_PATH: process.env.TOKEN_CONTRACT_TMP_PATH || '/tmp',
-  rpc: process.env.RPC!,
-  PRIVATE_KEY: process.env.PRIVATE_KEY!,
+  rpc: mode === 'PUBLISH' ? process.env.RPC! : 'NO_RPC',
+  PRIVATE_KEY: mode === 'PUBLISH' ? process.env.PRIVATE_KEY! : 'NO_PRIVATE_KEY',
 };
 
 function toNumberOrDefault(str: string | undefined, defaultValue: number): number {
