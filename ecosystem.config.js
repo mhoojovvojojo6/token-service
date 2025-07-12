@@ -2,8 +2,8 @@ module.exports = {
   apps: [
     {
       name: "token-service",
-      script: "./dist/app.js",
-      instances: "max",
+      script: "./dist/src/app.js",
+      instances: "3",
       exec_mode: "cluster",
       autorestart: true,
       watch: false,

@@ -113,3 +113,33 @@ curl -X POST http://127.0.0.1:3000/api/token/publish -H "Content-Type: applicati
 ```
 curl -X POST http://127.0.0.1:3000/api/token/compile -H "Content-Type: application/json" -d '{"symbol":"USDX","decimals":0,"name":"USDX","description":"USDX","icon":"https://img.bgstatic.com/multiLang/coinPriceLogo/ae0e28b6052889bc2a46c4acd0ab44f51711213630630.png", "initialSupply":1000}'
 ```
+
+### 6. 使用Docker部署
+
+- 编译工程
+```
+npm run build
+```
+
+- 打包docker镜像
+
+```
+docker build -t token-service_suiv1.51.5 .
+```
+
+- 使用docker启动应用
+
+其中nodejs服务启动后，部署合约时候，会下载合约依赖，因此支持代理，你可以根据情况是否添加代理配置。
+
+```
+docker run -d --name token-service \
+    -p 3000:3000 \
+    -v .env:/app/.env \
+    token-service_suiv1.51.5
+```
+
+- 进入docker容器查看运行情况
+
+```
+docker exec -it token-service bash 
+```
