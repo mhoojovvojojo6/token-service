@@ -1,14 +1,16 @@
 # 基础镜像
 FROM node:22
 
-# 创建非 root 用户（Debian/Ubuntu 兼容写法）
-RUN useradd -m -s /bin/bash nonroot && \
-    usermod -aG sudo nonroot && \
-    echo 'nonroot ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
-
 # 设置工作目录并调整权限
 WORKDIR /app
-RUN chown -R nonroot:nonroot /app
+
+# 下载sui可执行文件（下载压缩包，解压，复制所需文件，清理临时文件）
+#RUN apk add --no-cache wget tar && \
+#    wget -O sui.tgz https://github.com/MystenLabs/sui/releases/download/mainnet-v1.51.5/sui-mainnet-v1.51.5-ubuntu-x86_64.tgz && \
+#    tar -xzf sui.tgz && \
+#    cp /app/sui/sui /usr/local/bin/ && \
+#    chmod +x /usr/local/bin/sui && \
+#    rm -rf sui.tgz /app/*
 
 # 按照上述下载太慢，本地直接下载并解压好了，存放路径为docker/download/sui，其中sui为可执行文件
 COPY docker/download/sui /usr/local/bin/
@@ -20,19 +22,14 @@ RUN npm install --production
 # 安装 PM2
 RUN npm install -g pm2
 
-# 切换到非 root 用户
-USER nonroot
+# 安装 expect（确保先更新包索引）
+RUN apt-get update && apt-get install -y expect && \
+    rm -rf /var/lib/apt/lists/*
 
-# 复制应用代码（确保文件所有者是 nonroot）
-COPY --chown=nonroot:nonroot . .
-
-# 下载sui可执行文件（下载压缩包，解压，复制所需文件，清理临时文件）
-#RUN apk add --no-cache wget tar && \
-#    wget -O sui.tgz https://github.com/MystenLabs/sui/releases/download/mainnet-v1.51.5/sui-mainnet-v1.51.5-ubuntu-x86_64.tgz && \
-#    tar -xzf sui.tgz && \
-#    cp /app/sui/sui /usr/local/bin/ && \
-#    chmod +x /usr/local/bin/sui && \
-#    rm -rf sui.tgz /app/*
+# 初始化sui client
+COPY init_sui.expect /usr/local/bin/
+RUN chmod +x /usr/local/bin/init_sui.expect
+RUN expect /usr/local/bin/init_sui.expect
 
 # 拷贝token合约模板
 COPY token_template/ ./token_template/

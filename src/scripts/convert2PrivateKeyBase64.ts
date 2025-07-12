@@ -31,6 +31,6 @@ async function convert2PrivateKeyBase64(
       `Sui address=${result.address}, privateKey=${result.privateKey}, privateKeyBase64=${result.privateKeyBase64}`,
     );
   } catch (error) {
-    console.log(`解析助记词异常，错误信息:${error instanceof Error ? error.message : error}`);
+    console.error(`解析助记词异常，错误信息:${error instanceof Error ? error.message : error}`);
   }
 })();

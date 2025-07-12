@@ -9,7 +9,8 @@
     "lint": "eslint src --ext .ts",
     "lint:fix": "eslint src --ext .ts --fix",
     "format": "prettier --write src",
-    "convert2PrivateKeyBase64": "ts-node-dev src/scripts/convert2PrivateKeyBase64.ts"
+    "convert2PrivateKeyBase64": "ts-node-dev src/scripts/convert2PrivateKeyBase64.ts",
+    "runShell": "ts-node-dev src/scripts/runShell.ts"
   },
   "keywords": [],
   "author": "",

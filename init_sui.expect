@@ -1,0 +1,26 @@
+#!/usr/bin/expect -f
+set timeout 30
+spawn sui client
+expect {
+    -re {Config file \[".*client.yaml"\] doesn't exist, do you want to connect to a Sui Full node server \[y/N\]?} {
+        send "y\r"
+        exp_continue
+    }
+    "Sui Full node server URL (Defaults to Sui Testnet if not specified) :" {
+        send "\r"
+        exp_continue
+    }
+    "Select key scheme to generate keypair (0 for ed25519, 1 for secp256k1, 2: for secp256r1):" {
+        send "0\r"
+        exp_continue
+    }
+    timeout {
+        puts "timeout for init_sui, please command: expect /usr/local/bin/init_sui.expect"
+        exit 1
+    }
+    eof {
+        puts "finish init_sui"
+        exit 0
+    }
+}
+expect eof
