@@ -1,0 +1,22 @@
+# 排除开发工具和配置
+.vscode
+.idea
+.eslintrc
+.prettierrc
+jest.config.js
+
+# 排除脚本
+dist/scripts/
+
+# 排除版本控制
+.git
+.gitignore
+
+# 排除敏感信息
+.env
+.env.production
+secrets/
+
+# 排除测试文件
+__tests__
+test/
