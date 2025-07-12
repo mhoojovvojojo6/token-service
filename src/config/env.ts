@@ -14,6 +14,8 @@ export const config = {
   TOKEN_CONTRACT_TMP_PATH: process.env.TOKEN_CONTRACT_TMP_PATH || '/tmp',
   rpc: mode === 'PUBLISH' ? process.env.RPC! : 'NO_RPC',
   PRIVATE_KEY: mode === 'PUBLISH' ? process.env.PRIVATE_KEY! : 'NO_PRIVATE_KEY',
+  HTTP_PROXY: process.env.HTTP_PROXY,
+  HTTPS_PROXY: process.env.HTTPS_PROXY
 };
 
 function toNumberOrDefault(str: string | undefined, defaultValue: number): number {

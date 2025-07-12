@@ -9,6 +9,8 @@ import { SUI_KEY_PAIR, SUI_CLIENT } from '../config/sui';
 import { Transaction } from '@mysten/sui/transactions';
 import { SuiTransactionBlockResponse, SuiObjectChange } from '@mysten/sui/client';
 import { appLogger } from '../logger/logger';
+import * as os from 'os';
+import process from 'node:process';
 
 // 发行TOKEN响应
 interface PublishTokenResponse {
@@ -125,13 +127,32 @@ export class TokenController extends BaseController {
     generateToken(packagePath, tokenConfig);
     appLogger.info(`生成临时token合约工程，目录为:${packagePath}`);
 
+    let proxyConfig: any = {};
+    if (config.HTTPS_PROXY && config.HTTP_PROXY) {
+      proxyConfig.HTTP_PROXY = config.HTTP_PROXY;
+      proxyConfig.HTTPS_PROXY = config.HTTPS_PROXY;
+    }
+
+    try {
+      const user = os.userInfo({ encoding: 'utf8' });
+      if (process.setgid) {
+        process.setgid(user.gid);
+      }
+      if (process.seteuid) {
+        process.seteuid(user.uid);
+      }
+    } catch (error) {
+      appLogger.warn(`切换用户异常,详细错误信息:${error}`);
+    }
+
     // 编译发布合约
     // 1. 构建 Move 包
     const buildJson = await asyncRunCommand(
       'sui',
       ['move', 'build', '--dump-bytecode-as-base64', '--path', packagePath],
       {
-        shell: true,
+        env: { ...process.env, ...proxyConfig },
+        shell: '/bin/bash',
         timeout: 60000,
         killSignal: 'SIGKILL', // 强制终止
       },

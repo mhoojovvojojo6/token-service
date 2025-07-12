@@ -2,7 +2,7 @@ module.exports = {
   apps: [
     {
       name: "token-service",
-      script: "./dist/src/app.js",
+      script: "./dist/app.js",
       instances: "3",
       exec_mode: "cluster",
       autorestart: true,
