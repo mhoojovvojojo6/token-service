@@ -13,7 +13,7 @@ export const config = {
   port: toNumberOrDefault(process.env.PORT, 3000),
   TOKEN_CONTRACT_TMP_PATH: process.env.TOKEN_CONTRACT_TMP_PATH || '/tmp',
   rpc: mode === 'PUBLISH' ? process.env.RPC! : 'NO_RPC',
-  PRIVATE_KEY: mode === 'PUBLISH' ? process.env.PRIVATE_KEY! : 'NO_PRIVATE_KEY'
+  PRIVATE_KEY: mode === 'PUBLISH' ? process.env.PRIVATE_KEY! : 'NO_PRIVATE_KEY',
 };
 
 function toNumberOrDefault(str: string | undefined, defaultValue: number): number {

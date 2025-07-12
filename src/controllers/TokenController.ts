@@ -51,7 +51,7 @@ export class TokenController extends BaseController {
    */
   private async compileToken(req: Request, res: Response) {
     try {
-      const { contractTmpPath, modules, dependencies } = await this.generateAndCompile(req);
+      const { contractTmpPath, modules, dependencies } = await this.generateAndCompile(req, 'compile');
       let response: CompileTokenResponse = { contractTmpPath, modules, dependencies };
       this.sendResponse(res, response);
     } catch (error) {
@@ -77,7 +77,7 @@ export class TokenController extends BaseController {
     }
 
     try {
-      const { tokenConfig, contractTmpPath, modules, dependencies } = await this.generateAndCompile(req);
+      const { tokenConfig, contractTmpPath, modules, dependencies } = await this.generateAndCompile(req, 'publish');
       // 2. 构建并发布交易
       const tx = new Transaction();
       const upgradeCap = tx.publish({ modules, dependencies });
@@ -109,14 +109,17 @@ export class TokenController extends BaseController {
    * @param req
    * @returns
    */
-  private async generateAndCompile(req: Request): Promise<{
+  private async generateAndCompile(
+    req: Request,
+    opt: 'compile' | 'publish',
+  ): Promise<{
     tokenConfig: TokenConfig;
     contractTmpPath: string;
     modules: number[][] | string[];
     dependencies: string[];
   }> {
     // 转为请求对象
-    const tokenConfig: TokenConfig = this.buildTokenConfig(req.body);
+    const tokenConfig: TokenConfig = this.buildTokenConfig(req.body, opt);
     // 随机生成一个目录，用于生成token项目
     const packagePath = path.join(config.TOKEN_CONTRACT_TMP_PATH, getCurrentDateString(), generateCompactUUID());
     generateToken(packagePath, tokenConfig);
@@ -219,7 +222,7 @@ export class TokenController extends BaseController {
    *
    * @param requestBody 解析请求对象
    */
-  private buildTokenConfig(requestBody: any): TokenConfig {
+  private buildTokenConfig(requestBody: any, opt: 'compile' | 'publish'): TokenConfig {
     if (
       requestBody == undefined ||
       typeof requestBody.symbol !== 'string' ||
@@ -232,7 +235,7 @@ export class TokenController extends BaseController {
       throw new Error('非法的Token发布请求报文');
     }
 
-    if (config.mode === 'PUBLISH' && typeof requestBody.initialOwner !== 'string') {
+    if (config.mode === 'PUBLISH' && typeof requestBody.initialOwner !== 'string' && opt === 'publish') {
       throw new Error('工作模式为PUBLISH，则initialOwner必填');
     }
 
