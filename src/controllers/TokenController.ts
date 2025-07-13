@@ -9,7 +9,6 @@ import { SUI_KEY_PAIR, SUI_CLIENT } from '../config/sui';
 import { Transaction } from '@mysten/sui/transactions';
 import { SuiTransactionBlockResponse, SuiObjectChange } from '@mysten/sui/client';
 import { appLogger } from '../logger/logger';
-import process from 'node:process';
 
 // 发行TOKEN响应
 interface PublishTokenResponse {
